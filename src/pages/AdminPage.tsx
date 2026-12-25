@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "../auth-context";
 import { apiRequest } from "../api";
 import { Feedback } from "../components/Feedback";
+import { useGacha } from "../gacha-context";
 import type { ManagedTask, Member, ReminderConfig, Task } from "../types";
 import { dateInBeijing, message, useResource } from "../use-resource";
 const weekdays = [{ value: 1, label: "周一" }, { value: 2, label: "周二" }, { value: 3, label: "周三" }, { value: 4, label: "周四" }, { value: 5, label: "周五" }, { value: 6, label: "周六" }, { value: 0, label: "周日" }];
@@ -10,6 +11,7 @@ const imageLabels = { none: "不需要图片", optional: "图片选填", require
 const deliveryLabels: Record<string, string> = { processing: "处理中", queued: "等待投递", sent: "已发送", failed: "发送失败" };
 const emptyForm = { title: "", description: "", weekdays: [0, 1, 2, 3, 4, 5, 6], imagePolicy: "none" as Task["imagePolicy"], active: true };
 function TaskManager() {
+    const { refreshTodaySummary } = useGacha();
     const resource = useResource<{
         tasks: ManagedTask[];
     }>("/api/admin/tasks");
@@ -32,6 +34,7 @@ function TaskManager() {
             setEditing(null);
             setForm(emptyForm);
             resource.reload();
+            refreshTodaySummary();
         }
         catch (cause) {
             setError(message(cause));
@@ -48,6 +51,7 @@ function TaskManager() {
             await apiRequest(`/api/admin/tasks/${task.id}`, { method: "PUT", body: JSON.stringify({ title: task.title, description: task.description, weekdays: weekdays.filter(day => task.weekdayMask & (1 << day.value)).map(day => day.value), imagePolicy: task.imagePolicy, active: !task.active }) });
             setSuccess(task.active ? "任务已停用，明天起不再安排。" : "任务已启用，明天起开始安排。");
             resource.reload();
+            refreshTodaySummary();
         }
         catch (cause) {
             setError(message(cause));
