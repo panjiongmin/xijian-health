@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
+    "gsap": "^3.15.1",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-router-dom": "^7.8.2"
@@ -28,9 +29,9 @@
     "@types/react": "^19.1.12",
     "@types/react-dom": "^19.1.9",
     "@vitejs/plugin-react": "^5.0.2",
+    "miniflare": "4.20260617.1",
     "typescript": "~5.9.2",
     "vite": "^7.1.5",
-    "wrangler": "^4.40.0",
-    "miniflare": "4.20260617.1"
+    "wrangler": "^4.40.0"
   }
 }
